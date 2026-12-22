@@ -1,0 +1,2 @@
+image_id,source,image_width_px,image_height_px,x0_px,y0_px,x1_px,y1_px,polarity,threshold,valid_px,foreground_px,coverage_pct,image_id_prefixed,intensity_rule,validity_rule
+"rectangle.png",synthetic,128,96,16,12,64,60,brighter,128,2304,1152,50.000000,0,rgb709_round_v1,alpha_255

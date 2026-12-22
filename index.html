@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>mycoVision · Area measurement</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="measure.js" defer></script>
+  <script src="samples.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 19V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v1M3 19l3-8h16l-3 9H4z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3.5v.15"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m4 18 5-5 3 3 5-6 4 4"/><circle cx="9" cy="8.5" r="1.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m4 3 16 9-7 1-4 7z"/></symbol>
+    <symbol id="i-region" viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4M4 11v2m16-2v2M11 4h2m-2 16h2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6m-6 0a9 9 0 1 1 3 8"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a8.8 8.8 0 1 0 11 11z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="i-pie" viewBox="0 0 24 24"><path d="M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8Z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="wrap">
+      <div class="brand"><img src="mark.svg" width="37" height="37" alt="">mycoVision</div>
+      <span class="org">Hyphal Farms</span>
+      <span class="local"><svg><use href="#i-shield"/></svg>Local only</span>
+      <button id="guide-button" class="plain" aria-label="Measurement guide"><svg><use href="#i-help"/></svg><span>Guide</span></button>
+      <input type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" id="file" hidden>
+      <button id="open" class="primary"><svg><use href="#i-open"/></svg>Open image</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <noscript>Enable JavaScript to measure pixels locally.</noscript>
+    <div class="titlebar">
+      <h1>Area measurement</h1>
+      <div class="source">
+        <span id="kind">Synthetic</span>
+        <span id="dimensions"></span>
+        <div class="picker">
+          <select aria-label="Image or test pattern" id="sample">
+            <option value="filaments">filaments.png</option>
+            <option value="rectangle">rectangle.png</option>
+          </select>
+          <svg><use href="#i-down"/></svg>
+        </div>
+      </div>
+    </div>
+    <p id="notice" role="alert" hidden></p>
+    <section class="views" aria-label="Same-scale image comparison">
+      <article>
+        <div class="bar">
+          <h2><svg><use href="#i-image"/></svg>Original</h2>
+          <button class="plain expand" aria-label="Enlarge original" title="Enlarge original"><svg><use href="#i-expand"/></svg></button>
+        </div>
+        <div class="stage"><div class="plane"><canvas id="original" aria-label="Original image"></canvas></div></div>
+      </article>
+      <article>
+        <div class="bar">
+          <h2><svg><use href="#i-contrast"/></svg>Binary mask</h2>
+          <button class="plain expand" aria-label="Enlarge binary mask" title="Enlarge binary mask"><svg><use href="#i-expand"/></svg></button>
+        </div>
+        <div class="stage"><div class="plane"><canvas id="mask" aria-label="Binary mask, white pixels count"></canvas></div></div>
+      </article>
+      <article>
+        <div class="bar">
+          <h2><svg><use href="#i-layers"/></svg>Overlay</h2>
+          <span class="legend">Foreground</span>
+          <button class="plain expand" aria-label="Enlarge overlay" title="Enlarge overlay"><svg><use href="#i-expand"/></svg></button>
+        </div>
+        <div class="stage"><div class="plane"><canvas id="overlay" aria-label="Original with foreground tinted mint"></canvas></div></div>
+      </article>
+    </section>
+    <div class="inspector">
+      <span><svg><use href="#i-cursor"/></svg>Drag on any view to select a region.</span>
+      <span id="readout"></span>
+    </div>
+
+    <div class="controls">
+      <section class="region">
+        <div class="row">
+          <h2><svg><use href="#i-region"/></svg>Region</h2>
+          <button class="plain reset" id="reset-region"><svg><use href="#i-reset"/></svg>Reset</button>
+        </div>
+        <div class="fields" role="group" aria-label="Region in pixels">
+          <label>X origin<span><input type="number" min="0" step="1" id="x" required>px</span></label>
+          <label>Y origin<span><input type="number" min="0" step="1" id="y" required>px</span></label>
+          <label>Width<span><input type="number" min="1" step="1" id="width" required>px</span></label>
+          <label>Height<span><input type="number" min="1" step="1" id="height" required>px</span></label>
+        </div>
+      </section>
+      <section class="segmentation">
+        <div class="row"><h2><svg><use href="#i-sliders"/></svg>Foreground</h2></div>
+        <div class="switch" role="group" aria-label="Foreground polarity">
+          <button id="brighter" aria-pressed="true"><svg><use href="#i-sun"/></svg>Brighter</button>
+          <button id="darker" aria-pressed="false"><svg><use href="#i-moon"/></svg>Darker</button>
+        </div>
+        <div class="threshold-row">
+          <label for="threshold-value">Threshold <span id="comparison">≥</span></label>
+          <input type="number" min="0" max="255" step="1" id="threshold-value" value="128" required>
+        </div>
+        <div class="distribution">
+          <canvas id="histogram" width="768" height="96" role="img" aria-label="Intensity histogram in the region"></canvas>
+          <input type="range" min="0" max="255" value="128" id="threshold" aria-label="Threshold slider">
+        </div>
+        <div class="ticks"><span>0</span><span>255</span></div>
+      </section>
+      <section class="result">
+        <div class="row"><h2><svg><use href="#i-pie"/></svg>Coverage</h2></div>
+        <div aria-live="polite" aria-atomic="true">
+          <div id="coverage"></div>
+          <dl>
+            <div><dt>Foreground pixels</dt><dd id="foreground-count"></dd></div>
+            <div><dt>Valid region pixels</dt><dd id="valid-count"></dd></div>
+          </dl>
+        </div>
+        <div class="downloads">
+          <button id="download-mask" title="Download the full-resolution binary mask"><svg><use href="#i-save"/></svg>Mask PNG</button>
+          <button class="primary" id="download-csv" title="Download the measurement"><svg><use href="#i-save"/></svg>Save CSV</button>
+        </div>
+      </section>
+    </div>
+    <div class="sensitivity">
+      <strong>Threshold check</strong>
+      <span id="sweep"></span>
+      <span id="effect"></span>
+    </div>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="bar">
+      <h2 id="guide-title">Measurement guide</h2>
+      <button class="plain close" aria-label="Close guide"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="guide-text">
+      <h3>Start with a known count</h3>
+      <p>Choose <b>rectangle.png</b> in the image menu. At Brighter ≥ 128, the 64 × 48 rectangle fills 3,072 of 12,288 pixels (25%). Try 225 to exclude it. The filament sample explores softer edges. Both samples are synthetic.</p>
+      <h3>Choose which pixels count</h3>
+      <p>Open or drop a PNG or JPEG. Drag on any view, or set the origin, width and height in pixels. Coordinates start at the upper left. Reset restores the whole image. An enlarged view offers 1:1 inspection.</p>
+      <p>White in the mask and mint in the overlay indicate counted pixels. Only fully opaque pixels in the region are valid. A transparent region gives N/A. Coverage equals foreground pixels divided by valid pixels, expressed as a percentage.</p>
+      <h3>Check the cutoff</h3>
+      <p>Each pixel has an intensity from 0 to 255. Brighter includes the threshold and above. Darker includes values strictly below it. The histogram shows valid pixels, with the selected side in green. Compare nearby thresholds to see how much the count depends on faint edges or shadows.</p>
+      <h3>Save the evidence</h3>
+      <p>Save both files before changing settings. The PNG uses the original image dimensions. The CSV records the filename, bounds, settings and counts. Keep the original image with them. This measures projected pixel area only.</p>
+      <p class="privacy">Images stay in this tab. Nothing is uploaded. Reloading clears your work.</p>
+    </div>
+  </dialog>
+  <dialog id="enlarged" aria-labelledby="detail-title">
+    <div class="bar">
+      <h2 id="detail-title"></h2>
+      <span id="detail-readout"></span>
+      <button id="zoom">View 1:1</button>
+      <button class="plain close" aria-label="Close enlarged view"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div id="detail-stage"></div>
+  </dialog>
+</body>
+</html>
